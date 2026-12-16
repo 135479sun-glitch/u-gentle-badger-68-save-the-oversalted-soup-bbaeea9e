@@ -42,6 +42,13 @@ def validate(text: str) -> str:
     for part in ("1.", "2.", "3.", "4.", "Why it works:"):
         if part not in text:
             raise ValueError(f"missing required part: {part}")
+    # The brief also forbids brands and links, and the steps must
+    # run in order so the plan can be followed under stress.
+    if "http" in text or "www." in text:
+        raise ValueError("entry text must carry no links")
+    positions = [text.index(f"{n}.") for n in (1, 2, 3, 4)]
+    if positions != sorted(positions):
+        raise ValueError("numbered steps must appear in order")
     return text
 
 
